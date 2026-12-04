@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SehatAgent: Multi-Agent Health Assistant</title>
+<style>
+  :root {
+    --teal: #0d7a7a;
+    --teal-dark: #0a5e5e;
+    --teal-soft: #e6f4f3;
+    --teal-line: #bfe3e1;
+    --blue: #1d6fb8;
+    --blue-soft: #eef5fc;
+    --blue-line: #c8e0f5;
+    --ink: #0f2a2e;
+    --muted: #5b6b70;
+    --page: #eef4f6;
+    --line: #dce6e9;
+    --red: #c0392b;
+    --red-dark: #7b1f16;
+    --red-soft: #fef2f2;
+    --red-line: #f5c6c0;
+    --green: #1e8449;
+    --green-dark: #14532d;
+    --green-soft: #f0fdf4;
+    --green-line: #bbe6c8;
+    --amber-bg: #fff8e1;
+    --amber-line: #f0d060;
+    --amber-dark: #7a5b00;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         max-width: 880px; margin: 2rem auto; padding: 0 1rem 2.5rem;
+         color: var(--ink); line-height: 1.6; background: var(--page); }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 20px;
+          box-shadow: 0 1px 3px rgba(15, 42, 46, 0.05), 0 10px 28px rgba(15, 42, 46, 0.05);
+          padding: 1.6rem 1.7rem; margin-bottom: 1.4rem; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 700;
+       font-size: 2.3rem; margin: 0 0 0.4rem; letter-spacing: -0.015em; line-height: 1.15; }
+  h1 em { font-style: italic; color: var(--teal-dark); }
+  h2 { font-size: 1.15rem; margin: 0 0 0.9rem; letter-spacing: -0.01em; }
+  h3 { font-size: 1rem; margin: 1.1rem 0 0.5rem; }
+  .overline { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em;
+              text-transform: uppercase; color: var(--teal); margin: 0 0 0.45rem; }
+  .sub { color: var(--muted); margin: 0; font-size: 1rem; max-width: 56ch; }
+  .pill-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+  .pill { display: inline-flex; align-items: center; gap: 0.4rem;
+          font-size: 0.8rem; font-weight: 700; color: var(--teal-dark);
+          background: var(--teal-soft); border: 1px solid var(--teal-line);
+          border-radius: 999px; padding: 0.28rem 0.8rem; }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+  .fade { opacity: 0; animation: fadeUp 0.65s ease forwards;
+          animation-delay: var(--d, 0s); }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero { display: flex; gap: 1.4rem; align-items: center;
+          border-top: 6px solid var(--teal); padding-top: 1.5rem;
+          background: linear-gradient(135deg, #e6f4f3 0%, #ffffff 58%);
+          overflow: hidden; }
+  .hero-text { flex: 1 1 auto; min-width: 0; }
+  .hero-art { flex: 0 0 150px; }
+  .hero-art svg { width: 150px; height: 110px; display: block; }
+  .hero-art .ecg { fill: none; stroke: var(--teal); stroke-width: 2;
+                   stroke-linecap: round; stroke-linejoin: round;
+                   stroke-dasharray: 120; stroke-dashoffset: 120;
+                   animation: ecg 4s linear infinite; }
+  .hero-art .node { fill: var(--teal); }
+  .hero-art .node-ring { fill: none; stroke: var(--teal-line); stroke-width: 1.5; }
+  @keyframes ecg {
+    0% { stroke-dashoffset: 120; }
+    55% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -120; }
+  }
+  .agents { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.9rem; }
+  .agent-card { background: #f8fbfb; border: 1px solid var(--line);
+                border-radius: 14px; padding: 1rem 1.05rem;
+                transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease; }
+  .agent-card:hover { transform: translateY(-3px);
+                box-shadow: 0 8px 20px rgba(15, 42, 46, 0.10);
+                border-color: var(--teal-line); }
+  .agent-card .glyph { width: 38px; height: 38px; border-radius: 12px;
+                display: flex; align-items: center; justify-content: center;
+                margin-bottom: 0.6rem; }
+  .agent-card .glyph svg { width: 22px; height: 22px; display: block; }
+  .glyph-triage { background: var(--red-soft); }
+  .glyph-triage svg { stroke: var(--red); }
+  .glyph-medicine { background: var(--blue-soft); }
+  .glyph-medicine svg { stroke: var(--blue); }
+  .glyph-education { background: var(--green-soft); }
+  .glyph-education svg { stroke: var(--green); }
+  .glyph-coordinator { background: var(--teal-soft); }
+  .glyph-coordinator svg { stroke: var(--teal-dark); }
+  .agent-card strong { color: var(--ink); display: block; font-size: 0.95rem; margin-bottom: 0.15rem; }
+  .agent-card span { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+  #chat-log { min-height: 200px; max-height: 440px; overflow-y: auto;
+              border: 1px solid var(--line); border-radius: 14px;
+              padding: 1.1rem; background: #fbfdfd; margin-bottom: 1rem; }
+  .msg { margin-bottom: 0.9rem; animation: msgIn 0.45s ease both; max-width: 92%; }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  .msg.user { margin-left: auto; text-align: right; }
+  .msg.user .bubble { background: var(--teal-soft); border: 1px solid var(--teal-line);
+                      border-radius: 16px 16px 5px 16px; text-align: left; }
+  .msg.agent .bubble { background: #fff; border: 1px solid var(--line);
+                       border-radius: 5px 16px 16px 16px;
+                       box-shadow: 0 1px 5px rgba(15, 42, 46, 0.05); }
+  .bubble { padding: 0.7rem 0.9rem; }
+  .bubble p { margin: 0.25rem 0 0; white-space: pre-wrap; font-size: 0.96rem; }
+  .chip-row { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem; flex-wrap: wrap; }
+  .msg.user .chip-row { justify-content: flex-end; }
+  .chip { display: inline-flex; align-items: center; gap: 0.35rem;
+          font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em;
+          text-transform: uppercase; border-radius: 999px; padding: 0.18rem 0.6rem; }
+  .chip .cdot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .chip-triage { color: var(--red-dark); background: var(--red-soft); border: 1px solid var(--red-line); }
+  .chip-medicine { color: var(--blue); background: var(--blue-soft); border: 1px solid var(--blue-line); }
+  .chip-education { color: var(--green-dark); background: var(--green-soft); border: 1px solid var(--green-line); }
+  .chip-coordinator { color: var(--teal-dark); background: var(--teal-soft); border: 1px solid var(--teal-line); }
+  .chip-you { color: var(--muted); background: #eef2f3; border: 1px solid var(--line); }
+  .urgency-pill { display: inline-flex; align-items: center; gap: 0.35rem;
+                  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
+                  border-radius: 999px; padding: 0.18rem 0.6rem; }
+  .urgency-pill .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill-urgent { color: #fff; background: var(--red); }
+  .pill-urgent .pulse-dot { animation: pulse 1.2s ease-in-out infinite; }
+  .pill-soon { color: var(--amber-dark); background: var(--amber-bg); border: 1px solid var(--amber-line); }
+  .pill-selfcare { color: var(--green-dark); background: var(--green-soft); border: 1px solid var(--green-line); }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.75); }
+  }
+  .msg.urgent .bubble { border-color: var(--red-line); background: var(--red-soft); }
+  .msg.escalate { background: var(--amber-bg); border: 1px solid var(--amber-line);
+                  border-radius: 12px; padding: 0.75rem 0.9rem; font-size: 0.9rem;
+                  display: flex; gap: 0.55rem; align-items: flex-start; }
+  .msg.escalate .pulse-dot { flex: 0 0 auto; width: 9px; height: 9px; margin-top: 0.35rem;
+                  border-radius: 50%; background: var(--amber-dark);
+                  animation: pulse 1.2s ease-in-out infinite; }
+  .typing { display: inline-flex; gap: 4px; align-items: center; padding: 0.4rem 0.2rem; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--teal);
+                 animation: blink 1.2s ease-in-out infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink {
+    0%, 100% { opacity: 0.25; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-3px); }
+  }
+  form { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: flex-end; }
+  .field { flex: 1 1 100%; }
+  .field.small { flex: 1 1 140px; }
+  label { display: block; font-weight: 600; font-size: 0.9rem; }
+  input, select { width: 100%; padding: 0.6rem 0.7rem; margin-top: 0.3rem;
+                  border: 1px solid #c3d2d6; border-radius: 10px; font-size: 1rem;
+                  background: #fff; color: var(--ink);
+                  transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+  input:focus, select:focus { outline: none; border-color: var(--teal);
+                  box-shadow: 0 0 0 3px rgba(13, 122, 122, 0.18); }
+  button { padding: 0.7rem 1.3rem; font-size: 1rem; border-radius: 10px;
+           border: 1px solid var(--teal); background: var(--teal); color: #fff;
+           cursor: pointer; font-weight: 600;
+           transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease; }
+  button:hover { background: var(--teal-dark); transform: translateY(-1px);
+                 box-shadow: 0 4px 12px rgba(13, 122, 122, 0.25); }
+  button.ghost { background: #fff; color: var(--teal); font-size: 0.88rem;
+                 padding: 0.5rem 0.9rem; border-radius: 999px;
+                 transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease; }
+  button.ghost:hover { background: var(--teal-soft); transform: translateY(-1px);
+                 box-shadow: 0 3px 10px rgba(13, 122, 122, 0.14); }
+  .examples { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.9rem; }
+  .examples-label { font-size: 0.82rem; color: var(--muted); margin: 0.9rem 0 0; }
+  .note { font-size: 0.85rem; color: var(--muted); }
+  .disclaimer { font-size: 0.9rem; background: var(--amber-bg);
+                border: 1px solid var(--amber-line); border-radius: 14px;
+                padding: 1rem 1.15rem; margin-top: 0; }
+  .lists { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.9rem; }
+  .lists ul { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: 0.87rem; }
+  .lists li { margin-bottom: 0.18rem; }
+  .lists li::marker { color: var(--teal); }
+  @media (max-width: 640px) {
+    .agents { grid-template-columns: 1fr; }
+    .lists { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; align-items: flex-start; }
+    .hero-art { display: none; }
+    h1 { font-size: 1.9rem; }
+    .msg { max-width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .fade { opacity: 1 !important; }
+    .msg { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="card hero fade">
+  <div class="hero-text">
+    <p class="overline">Four agents, one conversation</p>
+    <h1>Sehat<em>Agent</em></h1>
+    <p class="sub">A multi-agent health assistant for Pakistan. Triage, medicine,
+    health education, and a coordinator work together to guide you to the
+    right next step, in English and Urdu, fully offline.</p>
+    <div class="pill-row">
+      <span class="pill"><span class="dot"></span>First-step guidance, not a diagnosis</span>
+      <span class="pill"><span class="dot"></span>Fully offline</span>
+      <span class="pill"><span class="dot"></span>English and Urdu</span>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 150 110">
+      <circle class="node-ring" cx="28" cy="22" r="12"></circle>
+      <circle class="node" cx="28" cy="22" r="5"></circle>
+      <circle class="node-ring" cx="122" cy="22" r="12"></circle>
+      <circle class="node" cx="122" cy="22" r="5"></circle>
+      <circle class="node-ring" cx="28" cy="88" r="12"></circle>
+      <circle class="node" cx="28" cy="88" r="5"></circle>
+      <circle class="node-ring" cx="122" cy="88" r="12"></circle>
+      <circle class="node" cx="122" cy="88" r="5"></circle>
+      <polyline class="ecg" points="8,55 42,55 50,38 60,72 68,48 76,55 142,55"></polyline>
+    </svg>
+  </div>
+</header>
+
+<div class="card fade" style="--d: 0.08s">
+  <p class="overline">The team</p>
+  <h2>How the four agents work</h2>
+  <div class="agents">
+    <div class="agent-card">
+      <div class="glyph glyph-triage">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"></path></svg>
+      </div>
+      <strong>Triage Agent</strong>
+      <span>Scores your symptoms with a transparent rule set and decides urgency: self-care, see a doctor soon, or urgent.</span>
+    </div>
+    <div class="agent-card">
+      <div class="glyph glyph-medicine">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7Z"></path><path d="m8.5 8.5 7 7"></path></svg>
+      </div>
+      <strong>Medicine Agent</strong>
+      <span>Looks up medicines in a local database with dose and warnings, and flags interactions between two medicines.</span>
+    </div>
+    <div class="agent-card">
+      <div class="glyph glyph-education">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"></path><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"></path></svg>
+      </div>
+      <strong>Health Education Agent</strong>
+      <span>Answers common health questions in simple English and Urdu from a curated knowledge base, with the source shown.</span>
+    </div>
+    <div class="agent-card">
+      <div class="glyph glyph-coordinator">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path><circle cx="12" cy="5" r="1.6"></circle><circle cx="12" cy="19" r="1.6"></circle><circle cx="5" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle></svg>
+      </div>
+      <strong>Coordinator Agent</strong>
+      <span>Routes your message to the right agent, keeps the conversation state, and escalates to a human doctor when urgency is high or confidence is low.</span>
+    </div>
+  </div>
+</div>
+
+<div class="card fade" style="--d: 0.16s">
+  <p class="overline">Talk</p>
+  <h2>Talk to SehatAgent</h2>
+  <div id="chat-log">
+    <div class="msg agent">
+      <div class="chip-row"><span class="chip chip-coordinator"><span class="cdot"></span>Coordinator</span></div>
+      <div class="bubble"><p>Assalam-o-Alaikum. Write your symptoms, a medicine name, or a health question. For example, try one of the buttons below.</p></div>
+    </div>
+  </div>
+  <form id="chat-form">
+    <div class="field">
+      <label>Your message
+        <input id="message" type="text" placeholder="e.g. I have fever and a sore throat" autocomplete="off"></label>
+    </div>
+    <div class="field small">
+      <label>Age group
+        <select id="age-group">
+          <option value="adult">Adult</option>
+          <option value="child">Child</option>
+          <option value="elderly">Elderly</option>
+        </select></label>
+    </div>
+    <div class="field small">
+      <label>Days of symptoms
+        <input id="duration" type="number" min="0" max="90" value="1"></label>
+    </div>
+    <div><button type="submit">Send</button></div>
+  </form>
+  <p class="examples-label">Try one of these:</p>
+  <div class="examples">
+    {% for ex in examples %}
+    <button type="button" class="ghost" onclick="sendExample({{ ex.text | tojson }})">{{ ex.label }}</button>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="disclaimer fade" style="--d: 0.2s">
+  <strong>Important:</strong> SehatAgent gives first-step guidance only.
+  It is not a diagnosis and must not replace a doctor. If symptoms are
+  severe, or you are worried, go to the nearest hospital.
+</div>
+
+<div class="card fade" style="--d: 0.24s">
+  <p class="overline">The knowledge base</p>
+  <h2>What the agents know</h2>
+  <div class="lists">
+    <div>
+      <h3>Symptoms the triage agent scores</h3>
+      <ul>
+        {% for s in symptoms %}<li>{{ s }}</li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h3>Medicines in the database</h3>
+      <ul>
+        {% for d in drugs %}<li>{{ d }}</li>{% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h3>Health topics covered</h3>
+      <ul>
+        {% for t in topics %}<li>{{ t }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const log = document.getElementById('chat-log');
+const form = document.getElementById('chat-form');
+const input = document.getElementById('message');
+
+const AGENT_META = {
+  triage: {label: 'Triage Agent', cls: 'chip-triage'},
+  medicine: {label: 'Medicine Agent', cls: 'chip-medicine'},
+  education: {label: 'Education Agent', cls: 'chip-education'},
+  coordinator: {label: 'Coordinator', cls: 'chip-coordinator'}
+};
+
+const URGENCY = {
+  2: {label: 'Urgent', cls: 'pill-urgent'},
+  1: {label: 'See a doctor soon', cls: 'pill-soon'},
+  0: {label: 'Self-care', cls: 'pill-selfcare'}
+};
+
+function chipRow(inner) {
+  const row = document.createElement('div');
+  row.className = 'chip-row';
+  row.innerHTML = inner;
+  return row;
+}
+
+function agentChip(agent) {
+  const meta = AGENT_META[agent] || AGENT_META.coordinator;
+  return '<span class="chip ' + meta.cls + '"><span class="cdot"></span>' + meta.label + '</span>';
+}
+
+function urgencyPill(urgency) {
+  const meta = URGENCY[urgency];
+  if (!meta) return '';
+  return '<span class="urgency-pill ' + meta.cls + '"><span class="pulse-dot"></span>' + meta.label + '</span>';
+}
+
+function addUserMsg(text) {
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.appendChild(chipRow('<span class="chip chip-you">You</span>'));
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  const p = document.createElement('p');
+  p.textContent = text;
+  bubble.appendChild(p);
+  div.appendChild(bubble);
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function addAgentMsg(agent, text, triageData) {
+  const div = document.createElement('div');
+  const isUrgent = agent === 'triage' && triageData && triageData.urgency === 2;
+  div.className = 'msg agent' + (isUrgent ? ' urgent' : '');
+  let chips = agentChip(agent);
+  if (agent === 'triage' && triageData && typeof triageData.urgency === 'number') {
+    chips += urgencyPill(triageData.urgency);
+  }
+  div.appendChild(chipRow(chips));
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  const p = document.createElement('p');
+  p.textContent = text;
+  bubble.appendChild(p);
+  div.appendChild(bubble);
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function addEscalate() {
+  const div = document.createElement('div');
+  div.className = 'msg escalate';
+  const dot = document.createElement('span');
+  dot.className = 'pulse-dot';
+  const span = document.createElement('span');
+  span.textContent = 'Escalated: a human doctor should review this. SehatAgent has flagged this conversation for a doctor.';
+  div.appendChild(dot);
+  div.appendChild(span);
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+let typingEl = null;
+function showTyping() {
+  hideTyping();
+  typingEl = document.createElement('div');
+  typingEl.className = 'msg agent';
+  typingEl.innerHTML = '<div class="chip-row">' + agentChip('coordinator') + '</div>' +
+    '<div class="bubble"><span class="typing"><span></span><span></span><span></span></span></div>';
+  log.appendChild(typingEl);
+  log.scrollTop = log.scrollHeight;
+}
+function hideTyping() {
+  if (typingEl) { typingEl.remove(); typingEl = null; }
+}
+
+async function send(text) {
+  addUserMsg(text);
+  showTyping();
+  const res = await fetch('/chat', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      message: text,
+      age_group: document.getElementById('age-group').value,
+      duration_days: document.getElementById('duration').value
+    })
+  });
+  const data = await res.json();
+  hideTyping();
+  if (data.error) {
+    addAgentMsg('coordinator', data.error, null);
+    return;
+  }
+  addAgentMsg(data.agent, data.reply, data.data || null);
+  if (data.escalate) addEscalate();
+}
+
+function sendExample(text) {
+  input.value = text;
+  send(text);
+}
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  send(text);
+});
+</script>
+</body>
+</html>
