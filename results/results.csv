@@ -1,0 +1,7 @@
+agent,test,correct,total,accuracy
+triage-held-out,held-out cases,12,12,1.0
+triage-all,all labelled cases,48,48,1.0
+medicine-lookup,drug lookups,20,20,1.0
+medicine-interactions,interaction checks,28,28,1.0
+education,questions,22,22,1.0
+coordinator,routing,14,14,1.0

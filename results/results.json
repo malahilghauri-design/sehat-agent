@@ -1,0 +1,31 @@
+{
+  "triage": {
+    "test_n": 12,
+    "test_correct": 12,
+    "test_accuracy": 1.0,
+    "all_n": 48,
+    "all_correct": 48,
+    "all_accuracy": 1.0
+  },
+  "medicine": {
+    "drugs_n": 20,
+    "drugs_found": 20,
+    "lookup_accuracy": 1.0,
+    "pairs_n": 14,
+    "pair_checks": 28,
+    "pair_correct": 28,
+    "pair_accuracy": 1.0
+  },
+  "education": {
+    "questions_n": 22,
+    "answered": 19,
+    "correct": 22,
+    "accuracy": 1.0,
+    "coverage": 0.864
+  },
+  "coordinator": {
+    "messages_n": 14,
+    "correct": 14,
+    "routing_accuracy": 1.0
+  }
+}
