@@ -10,8 +10,11 @@ versus not found) is reported.
 Coordinator: routing is tested on 12 messages, one per expected agent.
 
 Run: python3 evaluate.py
+Writes results/results.json (and results/results.csv) so the numbers in
+README.md can be checked against a file, not just printed output.
 """
 
+import csv
 import json
 import os
 import random
@@ -40,6 +43,8 @@ EDU_TESTS = [
     ("How do I treat a small cut at home?", True),
     ("How do I manage stress?", True),
     ("My child has diarrhoea, what should I do?", True),
+    ("بخار ہو تو کیا کرنا چاہیے؟", True),
+    ("بخار کا علاج کیا ہے؟", True),
     ("What is the capital of France?", False),
     ("How do I fix my car engine?", False),
     ("What is the weather tomorrow?", False),
@@ -58,6 +63,8 @@ COORD_TESTS = [
     ("I have a rash and fever 38-39C", "triage"),
     ("Is omeprazole safe with atorvastatin?", "medicine"),
     ("How do I manage stress?", "education"),
+    ("I have fever and chest pain, can I take paracetamol?", "triage"),
+    ("I have a headache", "triage"),
 ]
 
 
@@ -164,7 +171,29 @@ def main():
     c = evaluate_coordinator()
     print("Coordinator: routing %d/%d correct, accuracy %.3f"
           % (c["correct"], c["messages_n"], c["routing_accuracy"]))
-    return {"triage": t, "medicine": m, "education": e, "coordinator": c}
+    results = {"triage": t, "medicine": m, "education": e, "coordinator": c}
+    out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "results")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "results.json"), "w") as f:
+        json.dump(results, f, indent=2)
+    with open(os.path.join(out_dir, "results.csv"), "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["agent", "test", "correct", "total", "accuracy"])
+        writer.writerow(["triage-held-out", "held-out cases",
+                         t["test_correct"], t["test_n"], t["test_accuracy"]])
+        writer.writerow(["triage-all", "all labelled cases",
+                         t["all_correct"], t["all_n"], t["all_accuracy"]])
+        writer.writerow(["medicine-lookup", "drug lookups",
+                         m["drugs_found"], m["drugs_n"], m["lookup_accuracy"]])
+        writer.writerow(["medicine-interactions", "interaction checks",
+                         m["pair_correct"], m["pair_checks"], m["pair_accuracy"]])
+        writer.writerow(["education", "questions",
+                         e["correct"], e["questions_n"], e["accuracy"]])
+        writer.writerow(["coordinator", "routing",
+                         c["correct"], c["messages_n"], c["routing_accuracy"]])
+    print("saved: results/results.json, results/results.csv")
+    return results
 
 
 if __name__ == "__main__":
