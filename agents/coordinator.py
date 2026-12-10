@@ -1,9 +1,12 @@
 """Coordinator Agent: routes a user message to the right agent.
 
 Routing rules, in order:
-1. A known medicine name in the message goes to the Medicine Agent.
+1. Symptoms go to the Triage Agent first, because a symptom such as
+   chest pain is safety critical and must not be hidden by a drug
+   mention in the same message. Medicine information is appended
+   after the triage result when a drug is also named.
 2. Two medicine names go to the interaction check.
-3. A known symptom goes to the Triage Agent.
+3. One medicine name goes to the Medicine Agent.
 4. Anything else goes to the Education Agent.
 5. If urgency is urgent, or the education agent finds nothing, the
    coordinator escalates to a human doctor.
@@ -33,6 +36,9 @@ def _find_symptoms(message):
     for symptom in triage.list_symptoms():
         if symptom.lower() in lower:
             found.append(symptom)
+    for word, symptom in triage.SYMPTOM_SYNONYMS.items():
+        if word in lower and symptom not in found:
+            found.append(symptom)
     return found
 
 
@@ -56,6 +62,24 @@ class Coordinator:
         symptoms = _find_symptoms(message)
         self.escalated = False
 
+        if symptoms:
+            result = triage.triage(symptoms, age_group, duration_days)
+            self.last_agent = "triage"
+            self.last_urgency = result["urgency"]
+            if result["urgency"] == 2:
+                self.escalated = True
+            reply = self._format_triage(result)
+            if len(drugs) >= 2:
+                interaction = medicine.check_interaction(drugs[0], drugs[1])
+                if interaction["found"] and interaction["severity"] == "high":
+                    self.escalated = True
+                reply += "\n\n" + self._format_interaction(interaction)
+            elif len(drugs) == 1:
+                reply += "\n\n" + self._format_drug(medicine.lookup(drugs[0]))
+            self._record(message, "triage", reply)
+            return {"agent": "triage", "data": result, "reply": reply,
+                    "escalate": self.escalated}
+
         if len(drugs) >= 2:
             result = medicine.check_interaction(drugs[0], drugs[1])
             self.last_agent = "medicine"
@@ -73,17 +97,6 @@ class Coordinator:
             self._record(message, "medicine", reply)
             return {"agent": "medicine", "data": drug, "reply": reply,
                     "escalate": False}
-
-        if symptoms:
-            result = triage.triage(symptoms, age_group, duration_days)
-            self.last_agent = "triage"
-            self.last_urgency = result["urgency"]
-            if result["urgency"] == 2:
-                self.escalated = True
-            reply = self._format_triage(result)
-            self._record(message, "triage", reply)
-            return {"agent": "triage", "data": result, "reply": reply,
-                    "escalate": self.escalated}
 
         result = education.answer(message)
         self.last_agent = "education"

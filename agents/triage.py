@@ -41,6 +41,17 @@ SYMPTOM_WEIGHTS = {
     "fainting": 3,
 }
 
+# Plain words users type, mapped to the nearest exact symptom.
+# "I have a headache" must match "mild headache" instead of falling
+# through to Education and falsely escalating.
+SYMPTOM_SYNONYMS = {
+    "headache": "mild headache",
+    "stomach pain": "abdominal pain",
+    "breathing problem": "difficulty breathing",
+    "breathing difficulty": "difficulty breathing",
+    "chest tightness": "chest pain",
+}
+
 RED_FLAGS = {
     "chest pain with sweating", "severe breathing difficulty",
     "unconsciousness", "heavy bleeding", "stroke signs",

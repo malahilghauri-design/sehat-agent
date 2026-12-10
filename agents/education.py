@@ -23,6 +23,10 @@ STOPWORDS = {
     "be", "been", "have", "has", "had", "will", "would", "could", "if",
     "when", "why", "who", "which", "please", "tell", "about", "get",
     "give", "know", "need", "want", "am", "are", "or", "so", "but",
+    # Common Urdu words that carry no topic meaning.
+    "کا", "کی", "کے", "کو", "ہے", "ہیں", "ہو", "ہوں", "تو", "کیا",
+    "میں", "سے", "پر", "اور", "نے", "کرنا", "کریں", "کروں", "کرے",
+    "چاہیے", "کیسے", "یہ", "وہ", "بھی", "نہیں", "مجھے", "اگر", "جب",
 }
 
 
@@ -31,15 +35,28 @@ def _load():
         return json.load(f)["entries"]
 
 
+def _entry_text(entry):
+    text = " ".join(entry["keywords"]) + " " + entry["question"]
+    if entry.get("question_urdu"):
+        text += " " + entry["question_urdu"]
+    return text
+
+
 def _tokens(text):
-    return [t for t in re.findall(r"[a-z]+", text.lower()) if t not in STOPWORDS]
+    # Latin letters for English and Roman Urdu, plus Urdu script
+    # letters (Arabic letter ranges only, so punctuation such as
+    # the Urdu question mark does not stick to a word and form a
+    # false token).
+    pattern = (r"[a-z]+|[\u0621-\u064a\u066e-\u06d3\u06fa-\u06fc"
+               r"\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]+")
+    return [t for t in re.findall(pattern, text.lower()) if t not in STOPWORDS]
 
 
 def _idf(entries):
     doc_count = len(entries)
     freq = {}
     for entry in entries:
-        seen = set(_tokens(" ".join(entry["keywords"]) + " " + entry["question"]))
+        seen = set(_tokens(_entry_text(entry)))
         for token in seen:
             freq[token] = freq.get(token, 0) + 1
     return {token: math.log(doc_count / count) for token, count in freq.items()}
@@ -58,8 +75,7 @@ def answer(question, lang="en"):
     best = None
     best_score = 0.0
     for entry in entries:
-        entry_text = " ".join(entry["keywords"]) + " " + entry["question"]
-        entry_tokens = set(_tokens(entry_text))
+        entry_tokens = set(_tokens(_entry_text(entry)))
         score = 0.0
         for token in set(query_tokens):
             if token in entry_tokens:
