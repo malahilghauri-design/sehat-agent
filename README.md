@@ -16,6 +16,8 @@ clear answer to one question: how urgent is this, and what should I do now?
 
 ## The four agents
 
+![Architecture](architecture.svg)
+
 1. **Triage Agent** (`agents/triage.py`). Takes symptoms, age group and
    duration. Scores them with a transparent rule set: each symptom has a
    weight, red-flag symptoms force an urgent result, and long duration or
@@ -30,13 +32,19 @@ clear answer to one question: how urgent is this, and what should I do now?
 3. **Health Education Agent** (`agents/education.py`). Answers common health
    questions in simple English and Urdu from a curated knowledge base of 15
    entries, each with a source. Retrieval is keyword scoring with stopword
-   removal. If no entry matches well enough, it says so instead of guessing.
+   removal. It matches English and Roman Urdu words and Urdu script words
+   against the entry keywords, the English question and the Urdu question.
+   If no entry matches well enough, it says so instead of guessing.
 4. **Coordinator Agent** (`agents/coordinator.py`). Routes each user message
-   to the right agent: medicine names go to the Medicine Agent, two medicines
-   go to the interaction check, symptoms go to Triage, everything else goes
-   to Education. It keeps conversation state and escalates to a human doctor
-   when urgency is urgent, when an interaction is high severity, or when the
-   Education Agent finds no answer.
+   to the right agent: symptoms go to Triage first, so a symptom such as
+   chest pain is never hidden by a medicine name in the same message (any
+   medicine information is added after the triage result); two medicines
+   go to the interaction check, one medicine goes to the Medicine Agent,
+   everything else goes to Education. Plain symptom words such as
+   "headache" are mapped to the nearest known symptom. It keeps
+   conversation state and escalates to a human doctor when urgency is
+   urgent, when an interaction is high severity, or when the Education
+   Agent finds no answer.
 
 ## Measured results
 
@@ -48,10 +56,17 @@ Run with `python3 evaluate.py`. All numbers below are measured, not claimed.
 | Triage | all 48 labelled cases | 48/48 correct, accuracy 1.000 |
 | Medicine | lookup, 20 drugs | 20/20 correct, accuracy 1.000 |
 | Medicine | interactions, 14 pairs checked both ways | 28/28 correct, accuracy 1.000 |
-| Education | 20 questions (17 in scope, 3 off topic) | 20/20 correct, accuracy 1.000; answered 17/20, coverage 0.850 |
-| Coordinator | routing, 12 messages | 12/12 correct, accuracy 1.000 |
+| Education | 22 questions (19 in scope, 3 off topic) | 22/22 correct, accuracy 1.000; answered 19/22, coverage 0.864 |
+| Coordinator | routing, 14 messages | 14/14 correct, accuracy 1.000 |
 
-Tests: 19/19 pass (`python3 -m pytest tests/ -q`).
+Tests: 22/22 pass (`python3 -m pytest tests/ -q`).
+
+![Evaluation](results/evaluation.png)
+
+The figure is made from the measured file by `make_plots.py`
+(`python3 make_plots.py` after `python3 evaluate.py`). Full numbers:
+[`results/results.json`](results/results.json) and
+[`results/results.csv`](results/results.csv).
 
 A note on honesty: the triage dataset was labelled using the same documented
 rules the model implements, so the 1.000 triage accuracy measures that the
@@ -59,6 +74,16 @@ implementation reproduces the rules on held-out cases. It is not a clinical
 validation. The dataset comes from WHO and Red Cross first-aid guidance, not
 from real patients. SehatAgent is a first-step guidance tool, not a medical
 device.
+
+Fixes measured 9 Dec 2026: Urdu script questions scored 0.0 before the
+tokenizer fix and now score 2.71 for the fever question and are answered
+correctly (2 Urdu script questions added to the evaluation set). A message
+with fever, chest pain and paracetamol routed to Medicine before the routing
+fix and now routes to Triage, with the paracetamol information added after
+the triage result. "I have a headache" fell through to Education and
+escalated before the fix, and now routes to Triage as self-care with no
+escalation. The Urdu fix is measured on 2 Urdu script questions only, so
+it shows the failure is fixed for those questions, not for Urdu in general.
 
 ## How to run
 
@@ -76,6 +101,7 @@ question. Try the example buttons. Set `PORT` to use a different port.
 pip install -r requirements-dev.txt
 python3 -m pytest tests/ -q
 python3 evaluate.py
+python3 make_plots.py
 ```
 
 ## Docker
@@ -104,3 +130,54 @@ docker run -p 5000:5000 sehat-agent
   answered.
 - The app stores no user data. Each conversation is kept in memory only
   while the server runs.
+
+## Sources
+
+- Triage cases and health education entries: WHO and Red Cross first-aid
+  guidance. WHO health topics: https://www.who.int/health-topics
+- Medicine doses and warnings: general guidance based on standard drug
+  leaflets and Pakistan National Formulary style summaries (see the
+  `source` field in `data/drugs.json`).
+- Medicine interactions: general guidance from standard drug interaction
+  references (see the `source` field in `data/interactions.json`).
+- Each knowledge base entry names its own source in
+  `data/knowledge_base.json`.
+
+## Repository structure
+
+```
+sehat-agent/
+├── README.md                    # this file
+├── ARCHITECTURE.md              # how the agents, data and app fit together
+├── architecture.svg             # architecture diagram
+├── CONTRIBUTING.md              # how to run, test, and propose a change
+├── LICENSE                      # MIT License
+├── app.py                       # Flask app (chat page, /chat route)
+├── templates/index.html         # chat page
+├── agents/
+│   ├── triage.py                # Triage Agent (rule scoring)
+│   ├── medicine.py              # Medicine Agent (lookup, interactions)
+│   ├── education.py             # Health Education Agent (retrieval)
+│   └── coordinator.py           # Coordinator Agent (routing, state)
+├── data/
+│   ├── triage_cases.json        # 48 labelled triage cases
+│   ├── drugs.json               # 20 medicines
+│   ├── interactions.json        # 14 interaction pairs
+│   └── knowledge_base.json      # 15 education entries, English and Urdu
+├── evaluate.py                  # measures every agent, writes results/
+├── make_plots.py                # makes the README figure from results/
+├── results/
+│   ├── results.json             # measured evaluation numbers
+│   ├── results.csv              # same numbers as a table
+│   └── evaluation.png           # accuracy per agent (measured)
+├── tests/
+│   └── test_sehat_agent.py      # 22 tests for all four agents
+├── requirements.txt             # pinned dependencies
+├── requirements-dev.txt         # test dependency (pytest)
+├── Dockerfile                   # container image for the app
+└── .github/workflows/ci.yml     # GitHub Actions: install, test, evaluate
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -1,5 +1,9 @@
 # SehatAgent architecture
 
+## Architecture
+
+![Architecture](architecture.svg)
+
 ## Overview
 
 SehatAgent is a Flask web app with four agent modules and four JSON data
