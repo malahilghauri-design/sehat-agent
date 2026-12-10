@@ -89,6 +89,29 @@ def test_education_rejects_off_topic_question():
     assert result["found"] is False
 
 
+def test_education_answers_urdu_script_question():
+    result = education.answer("بخار ہو تو کیا کرنا چاہیے؟")
+    assert result["found"] is True
+    assert result["score"] >= 1.5
+    assert "fever" in result["question"].lower()
+
+
+def test_coordinator_routes_fever_and_chest_pain_to_triage():
+    coord = Coordinator()
+    result = coord.handle("I have fever and chest pain, can I take paracetamol?")
+    assert result["agent"] == "triage"
+    assert "chest pain" in result["data"]["matched_symptoms"]
+    assert "Paracetamol" in result["reply"]
+
+
+def test_coordinator_routes_headache_to_triage_without_escalation():
+    coord = Coordinator()
+    result = coord.handle("I have a headache")
+    assert result["agent"] == "triage"
+    assert result["data"]["urgency"] == 0
+    assert result["escalate"] is False
+
+
 def test_coordinator_routes_symptoms_to_triage():
     coord = Coordinator()
     result = coord.handle("I have fever 38-39C and vomiting")
