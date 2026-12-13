@@ -46,6 +46,29 @@ clear answer to one question: how urgent is this, and what should I do now?
    urgent, when an interaction is high severity, or when the Education
    Agent finds no answer.
 
+## Headline comparison
+
+Question: do the full triage rules beat simpler scoring on the same
+cases? Measured 12 December 2026 with
+`python3 scripts/run_comparison.py`. The 48 cases in
+`data/triage_cases.json` are authored labelled test cases, not
+patient records. The held-out column is the seed 42 split of 12 cases
+used by `evaluate.py`. Full data: `results/comparison.json`.
+Figure: `results/comparison.png`.
+
+| Condition | Accuracy, all 48 cases | Accuracy, held-out 12 cases |
+| --- | --- | --- |
+| B0 majority class | 20/48 = 0.417 | 5/12 = 0.417 |
+| B1 score thresholds only | 38/48 = 0.792 | 10/12 = 0.833 |
+| P1 shipped rule set | 48/48 = 1.000 | 12/12 = 1.000 |
+| P2 shipped rules, no duration or age input | 45/48 = 0.938 | 11/12 = 0.917 |
+
+Honest reading: the special rules add 10 correct cases over score
+thresholds alone, and duration plus age inputs add 3. A perfect score
+on authored cases shows the rules match their own test set. It does
+not show clinical accuracy on real patients. Claims and evidence:
+`docs/CLAIMS_LEDGER.md`. Reproduction steps: `REPRODUCIBILITY.md`.
+
 ## Measured results
 
 Run with `python3 evaluate.py`. All numbers below are measured, not claimed.

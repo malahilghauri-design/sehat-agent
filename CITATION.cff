@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "SehatAgent: a multi-agent AI health assistant"
+abstract: "Rule-based triage, medicine lookup, health education and routing agents with a measured comparison on 48 authored cases."
+authors:
+  - family-names: Ghauri
+    given-names: Malahil
+    affiliation: "The Islamia University of Bahawalpur"
+date-released: 2026-12-12
+license: MIT

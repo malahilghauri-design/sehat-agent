@@ -1,0 +1,44 @@
+{
+  "cases": 48,
+  "held_out_cases": 12,
+  "seed": 42,
+  "case_type": "authored labelled test cases, not patient records",
+  "conditions": [
+    {
+      "condition": "B0 majority class",
+      "correct": 20,
+      "total": 48,
+      "accuracy": 0.4167,
+      "held_out_correct": 5,
+      "held_out_total": 12,
+      "held_out_accuracy": 0.4167
+    },
+    {
+      "condition": "B1 score thresholds only",
+      "correct": 38,
+      "total": 48,
+      "accuracy": 0.7917,
+      "held_out_correct": 10,
+      "held_out_total": 12,
+      "held_out_accuracy": 0.8333
+    },
+    {
+      "condition": "P1 shipped rule set",
+      "correct": 48,
+      "total": 48,
+      "accuracy": 1.0,
+      "held_out_correct": 12,
+      "held_out_total": 12,
+      "held_out_accuracy": 1.0
+    },
+    {
+      "condition": "P2 shipped rules, no duration or age input",
+      "correct": 45,
+      "total": 48,
+      "accuracy": 0.9375,
+      "held_out_correct": 11,
+      "held_out_total": 12,
+      "held_out_accuracy": 0.9167
+    }
+  ]
+}
