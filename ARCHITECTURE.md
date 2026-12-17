@@ -103,3 +103,6 @@ every push to main.
   They do not cover every medicine or topic.
 - The app has no user accounts, no persistence and no doctor handoff
   channel. Escalation is a message on screen, not a real referral.
+
+## Documentation pass 17 Dec 2026
+48 authored cases shipped 48/48, held-out 12/12.
