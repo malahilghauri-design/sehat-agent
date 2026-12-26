@@ -1,49 +1,91 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SehatAgent — interactive demo by Malahil Ghauri">
 <title>SehatAgent by Malahil Ghauri</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,sans-serif;background:#f0fdf4;color:#052e16;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(#16a34a55 2px,transparent 2.5px),radial-gradient(#0ea5e944 2px,transparent 2.5px);background-size:34px 34px,52px 52px;background-position:0 0,17px 20px;pointer-events:none}
-.glow{position:fixed;width:46vw;height:46vw;border-radius:50%;filter:blur(100px);opacity:.32;pointer-events:none;animation:drift 13s ease-in-out infinite alternate}
-.g1{background:#16a34a;right:-14vw;top:-16vw}.g2{background:#0ea5e9;left:-18vw;bottom:-22vw;animation-delay:-6s}
-@keyframes drift{to{transform:translate(-5vw,5vh) scale(1.14)}}
-main{position:relative;max-width:1160px;margin:auto;padding:30px 22px 72px}
-.top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#5f8a6d;font-size:13px;letter-spacing:.13em;text-transform:uppercase}
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center;padding:52px 0 30px}
-h1{font-size:clamp(44px,7vw,82px);line-height:.96;margin:0 0 16px}h1 em{font-style:normal;color:#16a34a}
-.tag{font-size:clamp(19px,2.6vw,27px);line-height:1.45;color:#5f8a6d;margin:0}
-.scene{background:#ffffff;border:2px solid #16a34a55;border-radius:20px;padding:20px;box-shadow:0 28px 70px #16a34a30;animation:float 6s ease-in-out infinite}
-.scene svg{width:100%;height:auto;display:block}.scene p{text-align:center;font-weight:700;color:#16a34a;margin:8px 0 2px;font-size:18px}
-@keyframes float{50%{transform:translateY(-8px)}}
-.dash{stroke-dasharray:14 10;animation:dash 2.4s linear infinite}@keyframes dash{to{stroke-dashoffset:-48}}
-.pulse{transform-origin:center;animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
-.spin{transform-origin:160px 155px;animation:spin 14s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.tilt{transform-origin:160px 120px;animation:tilt 4s ease-in-out infinite}@keyframes tilt{50%{transform:rotate(3deg)}}
-.rise{transform-origin:bottom;animation:rise 2.8s ease-in-out infinite}@keyframes rise{50%{transform:scaleY(.82)}}
-.scan{animation:scan 3.4s ease-in-out infinite}@keyframes scan{50%{transform:translateY(165px)}}
-.q{padding:24px;border-left:7px solid #0ea5e9;background:#ffffff;border-radius:20px;font-size:19px;line-height:1.65}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin:26px 0}
-.card{padding:22px;background:#ffffff;border:1px solid #16a34a44;border-top:7px solid var(--c);border-radius:20px;transition:.3s}
-.card:hover{transform:translateY(-7px) rotate(-.5deg);box-shadow:0 22px 48px #16a34a33}
-.card span{color:#5f8a6d;text-transform:uppercase;letter-spacing:.1em;font-size:12px}.card strong{display:block;font-size:34px;margin:10px 0 6px;color:var(--c)}.card small{color:#5f8a6d;font-size:15px}
-h2{font-size:34px;margin:42px 0 18px}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.step{padding:22px;border-radius:20px;background:linear-gradient(150deg,var(--c),#0ea5e9);color:#fff;min-height:145px;transition:.3s}
-.step:hover{transform:translateY(-6px) scale(1.02)}.step b{font-size:42px;opacity:.55}.step h3{font-size:22px;margin:10px 0 0}
-table{width:100%;border-collapse:collapse;background:#ffffff;border-radius:20px;overflow:hidden}
-th,td{padding:16px;text-align:left;border-bottom:1px solid #16a34a33}th{background:#16a34a;color:#fff}tr:hover td{background:#0ea5e918}
-.limit{margin-top:34px;padding:22px;border:2px dashed #f59e0b;background:#ffffff;border-radius:20px;line-height:1.65}
-footer{margin-top:42px;color:#5f8a6d;line-height:1.7}footer a{color:#16a34a;font-weight:700}
-.reveal{opacity:0;transform:translateY(24px);transition:.75s}.reveal.on{opacity:1;transform:none}
-@media(max-width:760px){.hero{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
-</style></head><body><div class="glow g1"></div><div class="glow g2"></div><main>
-<div class="top"><span>Malahil Ghauri</span><span>BS Artificial Intelligence student</span><span>Measured results, honest limits</span></div>
-<section class="hero"><div><h1>SehatAgent</h1><p class="tag">Health guidance that knows when to say see a doctor.</p></div>
-<div class="scene"><svg viewBox="0 0 320 310" role="img" aria-label="medical illustration"><circle cx="160" cy="155" r="105" fill="#16a34a" opacity=".14"/><path class="pulse" d="M140 70 h40 v45 h45 v40 h-45 v45 h-40 v-45 h-45 v-40 h45Z" fill="#16a34a"/><path class="dash" d="M35 265 H105 L120 235 L140 285 L155 265 H285" stroke="#0ea5e9" fill="none" stroke-width="5"/></svg><p>Guide gently. Escalate risk.</p></div></section>
-<section class="q reveal"><b>Research question.</b> Can a health agent answer authored cases safely and escalate the risky ones instead of guessing?</section>
-<section class="grid reveal"><article class="card" style="--c:#16a34a"><span>Authored cases</span><strong>48 / 48</strong><small>shipped set</small></article><article class="card" style="--c:#0ea5e9"><span>Held out</span><strong>12 / 12</strong><small>separate set</small></article><article class="card" style="--c:#f59e0b"><span>Rule</span><strong>Escalate risk</strong><small>do not guess</small></article><article class="card" style="--c:#16a34a"><span>Area</span><strong>Raising p(bloom)</strong><small>Mozilla LOI</small></article></section>
-<h2 class="reveal">How it works</h2><section class="steps reveal"><article class="step" style="--c:#16a34a"><b>01</b><h3>Listen to symptoms</h3></article><article class="step" style="--c:#0ea5e9"><b>02</b><h3>Check red flags</h3></article><article class="step" style="--c:#f59e0b"><b>03</b><h3>Guide or escalate</h3></article><article class="step" style="--c:#16a34a"><b>04</b><h3>Record the advice</h3></article></section>
-<h2 class="reveal">Measured comparison</h2><section class="reveal"><table><tr><th>Method or set</th><th>Result</th><th>Reading</th></tr><tr><td>Shipped authored set</td><td><b>48 of 48</b></td><td>Authored cases</td></tr><tr><td>Held out set</td><td><b>12 of 12</b></td><td>Not used in building</td></tr></table></section>
-<section class="limit reveal"><b>Honest limits.</b> Authored cases, not patients. This supports a clinician visit, it never replaces one.</section>
-<footer>Built and measured by Malahil Ghauri, BS AI student at The Islamia University of Bahawalpur. Code, docs, claims ledger and reproduction notes live in the repository.<br>
-<a href="https://github.com/malahilghauri-design/sehat-agent">github.com/malahilghauri-design/sehat-agent</a></footer></main>
-<script>const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.1});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));</script>
-</body></html>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;line-height:1.6}
+.skip{position:absolute;left:-999px;top:0;padding:10px 16px;z-index:99;font-weight:700}
+.skip:focus{left:12px;top:12px}
+nav{position:sticky;top:0;z-index:50;display:flex;gap:18px;flex-wrap:wrap;align-items:center;padding:12px 22px;backdrop-filter:blur(10px)}
+nav .brand{font-weight:800;margin-right:auto}nav a{text-decoration:none;font-weight:600;font-size:15px}
+main{max-width:1120px;margin:auto;padding:0 22px 72px}section{padding:34px 0 8px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:52px 0 26px}
+h1{font-size:clamp(40px,6.5vw,72px);line-height:1.02;margin:0 0 16px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,4vw,38px);margin:0 0 12px;letter-spacing:-.01em}h3{margin:0 0 8px}
+.tag{font-size:clamp(18px,2.4vw,23px);margin:0}
+.scene{padding:20px}.scene svg{width:100%;height:auto;display:block}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;cursor:pointer;border:2px solid transparent;transition:transform .15s,background .15s,color .15s}
+button:hover{transform:translateY(-2px)}button[aria-pressed="true"]{outline:3px solid currentColor;outline-offset:2px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:4px}
+.panel{padding:24px;margin:14px 0}.big{font-size:clamp(34px,5vw,54px);font-weight:800;line-height:1.05}
+.bar-row{display:grid;grid-template-columns:170px 1fr 92px;gap:12px;align-items:center;margin:10px 0;font-size:15px}
+.bar{height:20px;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;transition:width .6s ease}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+caption{text-align:left;font-weight:700;padding:8px 0}th,td{padding:10px 12px;text-align:left;vertical-align:top}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{padding:20px}.muted{opacity:.78}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{padding:30px 22px;text-align:center;font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:30px}.bar-row{grid-template-columns:110px 1fr 74px;font-size:13px}table{font-size:13px}th,td{padding:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f2f8f5;color:#0b2e2a}
+nav{background:#0b2e2af2;color:#e6f4ef}nav a{color:#5eead4}.skip{background:#f59e0b;color:#0b2e2a}
+h1 em{font-style:normal;color:#0f766e}.tag{color:#33655c}
+.scene{background:#fff;border:2px solid #99d5c9;border-radius:24px;box-shadow:0 22px 50px #0f766e26}
+.panel,.card{background:#fff;border:1.5px solid #c8e4db;border-radius:18px}
+button{background:#fff;color:#0f766e;border-color:#0f766e}button[aria-pressed="true"]{background:#0f766e;color:#fff}
+.bar{background:#dcefe8}.bar i{background:linear-gradient(90deg,#0f766e,#2dd4bf)}
+th{background:#0f766e;color:#fff}th,td{border-bottom:1px solid #dcefe8}
+.warn{border-left:6px solid #f59e0b}
+.pulse-line{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 3.4s ease-in-out infinite}@keyframes draw{55%{stroke-dashoffset:0}100%{stroke-dashoffset:-420}}
+.beat{transform-origin:160px 96px;animation:beat 1.6s ease-in-out infinite}@keyframes beat{18%{transform:scale(1.12)}36%{transform:scale(1)}}
+</style></head>
+<body><a class="skip" href="#main">Skip to main content</a>
+<nav aria-label="Demo sections"><span class="brand">SehatAgent</span><a href="#explore">Triage</a><a href="#agents">Agents</a><a href="#limits">Limits</a></nav>
+<main id="main">
+<div class="hero"><div><h1>Four small agents, <em>checked honestly</em></h1>
+<p class="tag">Triage, medicine lookup, patient education and a coordinator that routes each question. The shipped rule set scores 48 of 48 on authored test cases — and this page shows the baselines it had to beat.</p></div>
+<div class="scene"><svg viewBox="0 0 320 280" role="img" aria-label="Animated heart with an ECG pulse line and four agent cards">
+<g class="beat"><path d="M160 150 C110 108 96 84 112 62 C126 44 152 48 160 68 C168 48 194 44 208 62 C224 84 210 108 160 150 Z" fill="#0f766e"/></g>
+<path class="pulse-line" d="M24 196 L92 196 L110 168 L132 222 L150 196 L206 196 L222 176 L238 196 L296 196" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-size="13" font-weight="bold" text-anchor="middle">
+<rect x="22" y="228" width="62" height="34" rx="10" fill="#ccfbf1"/><text x="53" y="250" fill="#0f766e">Triage</text>
+<rect x="94" y="228" width="72" height="34" rx="10" fill="#ccfbf1"/><text x="130" y="250" fill="#0f766e">Medicine</text>
+<rect x="176" y="228" width="76" height="34" rx="10" fill="#ccfbf1"/><text x="214" y="250" fill="#0f766e">Education</text>
+<rect x="260" y="228" width="52" height="34" rx="10" fill="#fef3c7"/><text x="286" y="250" fill="#92400e">Route</text></g>
+<text x="160" y="30" text-anchor="middle" font-size="13" fill="#33655c">authored test cases — not patient records</text></svg></div></div>
+<section id="explore"><h2>Explore the triage comparison</h2>
+<p>48 authored, labelled cases (seed 42), 12 of them held out. Source: <code>results/comparison.json</code>.</p>
+<div class="btns" role="group" aria-label="Choose case set">
+<button data-set="all" aria-pressed="true">All 48 cases</button>
+<button data-set="held" aria-pressed="false">Held-out 12 cases</button></div>
+<div class="panel" aria-live="polite"><div id="bars"></div><p id="note" class="muted"></p></div></section>
+<section id="agents"><h2>The other agents, measured</h2>
+<table><caption>Per-agent results from results/results.json</caption>
+<thead><tr><th scope="col">Agent</th><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Note</th></tr></thead><tbody>
+<tr><td>Triage (P1 shipped rules)</td><td>All labelled cases</td><td>48/48</td><td>Held-out subset 12/12.</td></tr>
+<tr><td>Medicine</td><td>Drug lookups</td><td>20/20</td><td>Every drug in the local database found.</td></tr>
+<tr><td>Medicine</td><td>Interaction checks</td><td>28/28</td><td>14 pairs checked in both orders.</td></tr>
+<tr><td>Education</td><td>Questions</td><td>22/22 correct</td><td>Coverage 19/22 (0.864): 3 questions honestly unanswered rather than guessed.</td></tr>
+<tr><td>Coordinator</td><td>Routing</td><td>14/14</td><td>Each message sent to the right agent.</td></tr>
+</tbody></table></section>
+<section id="limits"><h2>What this does not claim</h2>
+<div class="panel warn"><p><strong>Not a medical device and not clinical evidence.</strong> The cases are authored test cases, not patient records. There is no patient data and no clinician review behind these numbers, so clinical safety or accuracy on real patients is explicitly not claimed. A perfect score on 48 authored cases mainly proves the rules do what their author intended — the baselines above show how much of that comes from the rules rather than from guessing the majority class.</p></div></section>
+</main>
+<footer>Built by Malahil Ghauri · BS Artificial Intelligence, Islamia University of Bahawalpur</footer>
+<script>
+var DATA={
+all:{note:"All 48 authored cases. Removing duration and age inputs (P2) costs 3 cases, so those inputs carry real signal in this rule set.",rows:[
+["B0 majority class",0.4167,"20/48"],["B1 score thresholds only",0.7917,"38/48"],
+["P1 shipped rule set",1.0,"48/48"],["P2 no duration or age",0.9375,"45/48"]]},
+held:{note:"Held-out 12 cases, not used while writing the rules. Same ordering as the full set, at a quarter of the size.",rows:[
+["B0 majority class",0.4167,"5/12"],["B1 score thresholds only",0.8333,"10/12"],
+["P1 shipped rule set",1.0,"12/12"],["P2 no duration or age",0.9167,"11/12"]]}};
+function show(k){var d=DATA[k];
+document.getElementById('bars').innerHTML=d.rows.map(function(r){
+return '<div class="bar-row"><span>'+r[0]+'</span><span class="bar" role="img" aria-label="'+r[0]+' accuracy '+r[1].toFixed(3)+'"><i style="width:'+(r[1]*100)+'%"></i></span><strong>'+r[1].toFixed(3)+' ('+r[2]+')</strong></div>'}).join('');
+document.getElementById('note').textContent=d.note;
+document.querySelectorAll('[data-set]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.set===k?'true':'false')});}
+document.querySelectorAll('[data-set]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.set)})});
+show('all');
+</script></body></html>
